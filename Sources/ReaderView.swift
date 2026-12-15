@@ -1018,6 +1018,29 @@ struct ReadingSettings: View {
 
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
+                    Text("Bible version").font(.system(size: 11)).foregroundStyle(Theme.secondaryText(scheme))
+                    Spacer()
+                    Text(store.translation.displayName)
+                        .font(.system(size: 10, design: .rounded))
+                        .foregroundStyle(Theme.secondaryText(scheme))
+                        .lineLimit(1)
+                }
+                HStack(spacing: 8) {
+                    Text("NET").font(.system(size: 10, weight: store.translation == .net ? .semibold : .regular))
+                    Slider(value: Binding(
+                        get: { store.translation == .bsb ? 1.0 : 0.0 },
+                        set: { value in
+                            store.switchTranslation(to: value >= 0.5 ? .bsb : .net)
+                        }
+                    ), in: 0...1, step: 1)
+                    .controlSize(.mini)
+                    Text("BSB").font(.system(size: 10, weight: store.translation == .bsb ? .semibold : .regular))
+                }
+                .foregroundStyle(Theme.secondaryText(scheme))
+            }
+
+            VStack(alignment: .leading, spacing: 7) {
+                HStack {
                     Text("Text size").font(.system(size: 11)).foregroundStyle(Theme.secondaryText(scheme))
                     Spacer()
                     Text("\(Int(store.fontSize)) pt")

@@ -18,6 +18,11 @@ if [ ! -d "$SDK" ]; then
     SDK="$(xcrun --show-sdk-path)"
 fi
 
+if [ ! -f "$ROOT/Resources/bsb.json" ]; then
+    echo "→ building local BSB resource"
+    python3 "$ROOT/tools/build_bsb.py" "$ROOT/../../bsb_usj" "$ROOT/Resources/bsb.json"
+fi
+
 echo "→ compiling against $SDK"
 mkdir -p "$BUILD"
 swiftc -O -parse-as-library \
@@ -51,6 +56,7 @@ if [ ! -f "$BUILD/AppIcon.icns" ]; then
     iconutil -c icns "$ICONSET" -o "$BUILD/AppIcon.icns"
 fi
 
+cp "$ROOT/Resources/bsb.json" "$APP/Contents/Resources/bsb.json"
 cp "$BUILD/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
 echo "→ signing (ad-hoc)"

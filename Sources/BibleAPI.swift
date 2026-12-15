@@ -5,6 +5,7 @@ enum BibleAPIError: LocalizedError {
     case badStatus(Int)
     case unreachable
     case empty
+    case localMissing
     case message(String)
 
     var errorDescription: String? {
@@ -13,6 +14,7 @@ enum BibleAPIError: LocalizedError {
         case .badStatus(let code): return "The Bible service replied with \(code)."
         case .unreachable: return "Can't reach the NET Bible service right now."
         case .empty: return "No verses came back for that reference."
+        case .localMissing: return "The local BSB text isn't included with this build."
         case .message(let m): return m
         }
     }
@@ -41,7 +43,11 @@ actor BibleAPI {
         try? FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
     }
 
-    func fetch(_ query: PassageQuery) async throws -> [Verse] {
+    func fetch(_ query: PassageQuery, translation: BibleTranslation = .net) async throws -> [Verse] {
+        if translation == .bsb {
+            return try BSBStore.shared.verses(for: query)
+        }
+
         let key = query.apiPassage
         if let hit = memory[key] { return hit }
 

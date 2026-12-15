@@ -26,6 +26,8 @@ A native Apple silicon macOS study Bible reader built on the public NET Bible AP
   it searches every passage you've already opened (all words must match, case- and
   accent-insensitive). Arrow keys move through results, Return opens the verse and
   scrolls to it. Nothing is sent to the network for this.
+- **NET / BSB slider** — switch in reading settings between the online NET Bible and
+  a locally bundled Berean Standard Bible (BSB), which reads entirely offline.
 
 
 
@@ -89,13 +91,15 @@ Notes, highlights, bookmarks, history, and preferences are stored locally at:
 ```
 
 Passage cache lives in `~/Library/Application Support/NETStudy/passages/`. Nothing
-is sent anywhere except the passage reference itself to `labs.bible.org`.
+is sent anywhere except the passage reference itself to `labs.bible.org`; the BSB
+text is bundled in the app (`Resources/bsb.json`) and never touches the network.
 
 ## Attribution
 
 Scripture text is the **New English Translation (NET Bible)**, © Biblical Studies
-Press, served through the public NET Bible API at `labs.bible.org`. This app is an
-unofficial reader and is not affiliated with Bible.org.
+Press, served through the public NET Bible API at `labs.bible.org`, and the
+**Berean Standard Bible (BSB)**, © The Bible Hub, bundled locally from USJ files.
+This app is an unofficial reader and is not affiliated with Bible.org or Bible Hub.
 
 The GPL-3.0 license was specifically chosen to keep anyone from using the free-to-use and copyrighted NET Bible for illegal commercial gain.
 

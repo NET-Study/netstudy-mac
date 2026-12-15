@@ -258,9 +258,13 @@ struct PassageQuery: Hashable {
 
     var raw: String
     var kind: Kind
+    /// Keeps the exact reference for chapter navigation, which matters for
+    /// single-chapter books where "Jude 1" parses as verse 1.
+    var explicitReference: Reference? = nil
 
     var reference: Reference? {
         if case .custom = kind { return nil }
+        if let explicitReference { return explicitReference }
         return Reference.parse(raw)
     }
 
@@ -284,7 +288,7 @@ struct PassageQuery: Hashable {
     static let random = PassageQuery(raw: "random", kind: .random)
 
     static func reference(_ ref: Reference) -> PassageQuery {
-        PassageQuery(raw: ref.apiQuery, kind: .reference)
+        PassageQuery(raw: ref.apiQuery, kind: .reference, explicitReference: ref)
     }
 
     static func userInput(_ text: String) -> PassageQuery {

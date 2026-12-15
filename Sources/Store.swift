@@ -12,6 +12,28 @@ struct PersistedState: Codable {
     var columnWidth: Double = 720
     var lastQuery: String = "John 1"
     var appearance: String = "system"
+    var translation: String = "NET"
+
+    enum CodingKeys: String, CodingKey {
+        case highlights, bookmarks, notes, history
+        case fontSize, serif, columnWidth, lastQuery, appearance, translation
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        highlights = try c.decodeIfPresent([String: Int].self, forKey: .highlights) ?? [:]
+        bookmarks = try c.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
+        notes = try c.decodeIfPresent([VerseNote].self, forKey: .notes) ?? []
+        history = try c.decodeIfPresent([HistoryEntry].self, forKey: .history) ?? []
+        fontSize = try c.decodeIfPresent(Double.self, forKey: .fontSize) ?? 19
+        serif = try c.decodeIfPresent(Bool.self, forKey: .serif) ?? true
+        columnWidth = try c.decodeIfPresent(Double.self, forKey: .columnWidth) ?? 720
+        lastQuery = try c.decodeIfPresent(String.self, forKey: .lastQuery) ?? "John 1"
+        appearance = try c.decodeIfPresent(String.self, forKey: .appearance) ?? "system"
+        translation = try c.decodeIfPresent(String.self, forKey: .translation) ?? "NET"
+    }
 }
 
 @MainActor
@@ -56,6 +78,9 @@ final class AppStore: ObservableObject {
     @Published var appearance: String {
         didSet { scheduleSave() }
     }
+    @Published var translation: BibleTranslation {
+        didSet { scheduleSave() }
+    }
 
     @Published var sidebarSection: SidebarSection = .read
     @Published var selectedBook: BibleBook?
@@ -93,6 +118,7 @@ final class AppStore: ObservableObject {
         serif = saved.serif
         columnWidth = saved.columnWidth
         appearance = saved.appearance
+        translation = BibleTranslation(rawValue: saved.translation) ?? .net
         let restored = PassageQuery.userInput(saved.lastQuery)
         if restored.kind != .reference || restored.reference != nil {
             query = restored
@@ -114,6 +140,7 @@ final class AppStore: ObservableObject {
         }
 
         loadTask?.cancel()
+        let version = translation
         let task = Task { [weak self] in
             guard let self else { return }
             await MainActor.run {
@@ -122,7 +149,7 @@ final class AppStore: ObservableObject {
                 self.selectedVerseID = nil
             }
             do {
-                let result = try await BibleAPI.shared.fetch(newQuery)
+                let result = try await BibleAPI.shared.fetch(newQuery, translation: version)
                 if Task.isCancelled { return }
                 await MainActor.run {
                     withAnimation(.easeOut(duration: 0.22)) {
@@ -152,9 +179,16 @@ final class AppStore: ObservableObject {
     func loadVerseOfTheDay() async {
         votdLoading = true
         defer { votdLoading = false }
-        if let result = try? await BibleAPI.shared.fetch(.verseOfTheDay) {
+        if let result = try? await BibleAPI.shared.fetch(.verseOfTheDay, translation: translation) {
             withAnimation(.easeOut(duration: 0.3)) { votd = result }
         }
+    }
+
+    func switchTranslation(to newValue: BibleTranslation) {
+        guard newValue != translation else { return }
+        translation = newValue
+        Task { await load(query, record: false) }
+        Task { await loadVerseOfTheDay() }
     }
 
     func goNextChapter() {
@@ -345,6 +379,7 @@ final class AppStore: ObservableObject {
         state.columnWidth = columnWidth
         state.lastQuery = query.reference?.apiQuery ?? query.raw
         state.appearance = appearance
+        state.translation = translation.rawValue
         if let data = try? JSONEncoder().encode(state) {
             try? data.write(to: stateURL, options: .atomic)
         }
@@ -359,10 +394,11 @@ final class AppStore: ObservableObject {
     }
 
     var contextLabel: String {
+        let bible = translation == .net ? "NET Bible" : translation.shortName
         switch query.kind {
-        case .verseOfTheDay: return "NET Bible · Verse of the Day"
-        case .random: return "NET Bible · Random"
-        case .reference, .custom: return "New English Translation"
+        case .verseOfTheDay: return "\(bible) · Verse of the Day"
+        case .random: return "\(bible) · Random"
+        case .reference, .custom: return translation.displayName
         }
     }
 }
