@@ -40,8 +40,8 @@ A native Apple silicon macOS study Bible reader built on the public NET Bible AP
 
 ## Install
 
-Download `NET-Study-1.0.1-arm64.dmg` from
-[Releases](https://github.com/occiderunt/netstudy-mac/releases/latest), open it, and
+Download `NET-Study-1.0.2-arm64.dmg` from
+[Releases](https://github.com/NET-Study/netstudy-mac/releases/latest), open it, and
 drag **NET Study** into Applications.
 
 The app is ad-hoc signed, not notarized, so Gatekeeper blocks the first launch. Use
