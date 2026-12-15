@@ -36,7 +36,7 @@ A native Apple silicon macOS study Bible reader built on the public NET Bible AP
 
 ## COMING SOON!!!
 **Official study notes from the NET API**
-
+at least... hopefully
 
 ## Install
 
